@@ -1,0 +1,44 @@
+package com.klu.CICDPROJECT.service;
+
+import com.klu.CICDPROJECT.entity.User;
+import com.klu.CICDPROJECT.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.util.Optional;
+
+@Service
+public class UserService {
+
+    @Autowired
+    private UserRepository userRepository;
+
+    public User addUser(User user) {
+        return userRepository.save(user);
+    }
+
+    /**
+     * Validates a user's credentials and returns the User object if successful.
+     * @param username The username to validate.
+     * @param password The password to validate.
+     * @return The User object if credentials are valid, otherwise null.
+     */
+    public User validateUser(String username, String password) {
+        // Find user by username using the new findByUsername method
+        Optional<User> userOptional = userRepository.findByUsername(username);
+
+        // Check if user exists and the password matches
+        if (userOptional.isPresent() && userOptional.get().getPassword().equals(password)) {
+            return userOptional.get();
+        }
+        return null;
+    }
+
+    // Delete user (portfolio will be deleted automatically due to cascade)
+    public boolean deleteUserById(Long userId) {
+        if (!userRepository.existsById(userId)) {
+            return false;
+        }
+        userRepository.deleteById(userId);
+        return true;
+    }
+}
